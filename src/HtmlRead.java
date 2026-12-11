@@ -110,24 +110,33 @@ public class HtmlRead {
                 while (startIndex != -1) {
                     System.out.println(line);
                     int firstQuote = line.indexOf('\'', startIndex);
-                    int secondQuote = line.indexOf('\'', firstQuote + 1);
-                    if (firstQuote != -1 && secondQuote != -1) {
-                        String link = line.substring(firstQuote + 1, secondQuote);
-                        URL completeURL = new URL(url, link);
-                        allLinks.add(completeURL.toString());
-                        startIndex = line.indexOf("href='", secondQuote + 1);
-                        System.out.println(startIndex);
+                    if (firstQuote == -1){
+                        firstQuote = line.indexOf('"', startIndex);
+                    }
+                    if(firstQuote ==-1){
+                        break;
+                    }
+                    int secondQuote = line.indexOf(line.charAt(firstQuote), firstQuote + 1);
+                    if(secondQuote == -1){
+                        break;
+                    }
+                    String link = line.substring(firstQuote+1, secondQuote);
+                    if (!link.isEmpty()) {
+                       // URL completeURL = new URL(url, link);
+                      //  allLinks.add(completeURL.toString());
 
                     }
-                    break;
+                    startIndex = line.indexOf("href=", secondQuote + 1);
+
                 }
-//                for (String link : allLinks) {
-//                    output.append(link + "\n");
-//                }
-//                output.append("\nTotal links: " + allLinks.size());
+
 
             }
             reader.close();
+            for (String link : allLinks) {
+                output.append(link + "\n");
+            }
+            output.append("\nTotal links: " + allLinks.size());
 
         }
 
