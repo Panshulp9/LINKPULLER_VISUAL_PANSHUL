@@ -5,6 +5,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLConnection;
 import java.util.Scanner;
@@ -48,8 +49,12 @@ public class HtmlRead {
         JPanel buttonPanel = new JPanel();
 
         JButton enterButton = new JButton("Enter");
+      //  enterButton.addActionListener(new ButtonClickListener());
         JButton deleteButton = new JButton("Delete");
+      //  deleteButton.addActionListener(new ButtonClickListener());
         JButton submitButton = new JButton("Submit");
+     //   submitButton.addActionListener(new ButtonClickListener());
+
 
         buttonPanel.add(enterButton);
         buttonPanel.add(deleteButton);
@@ -86,17 +91,24 @@ public class HtmlRead {
         String chosenLink = urlInput.getText();
         output.setText("");
         allLinks.clear();
+        System.out.println(chosenLink);
         try{
+            System.out.print("hello \n");
             URL url = new URL(chosenLink);
-            URLConnection urlc = url.openConnection();
-            urlc.addRequestProperty("User-Agent", "Mozilla 5.0 (Windows; U;" + "Windows NT 5.1; en-US; rv:1.8.0.11) ");
+
+            URLConnection urlc =  url.openConnection();
+            urlc.setRequestProperty("User-Agent", "Mozilla 5.0 (Windows; U; " + "Windows NT 5.1; en-US; rv:1.8.0.11) ");
+            //System.out.println(urlc.getResponseMessage());
+
             BufferedReader reader = new BufferedReader(
-                    new InputStreamReader(urlc.getInputStream())
-            );
+                    new InputStreamReader(urlc.getInputStream()));
             String line;
+
+
             while ((line = reader.readLine()) != null) {
-                int startIndex = line.indexOf("href='");
+                int startIndex = line.indexOf("href=");
                 while (startIndex != -1) {
+                    System.out.println(line);
                     int firstQuote = line.indexOf('\'', startIndex);
                     int secondQuote = line.indexOf('\'', firstQuote + 1);
                     if (firstQuote != -1 && secondQuote != -1) {
@@ -104,16 +116,21 @@ public class HtmlRead {
                         URL completeURL = new URL(url, link);
                         allLinks.add(completeURL.toString());
                         startIndex = line.indexOf("href='", secondQuote + 1);
+                        System.out.println(startIndex);
+
                     }
+                    break;
                 }
-                reader.close();
-                for (String link : allLinks) {
-                    output.append(link + "\n");
-                }
-                output.append("\nTotal links: " + allLinks.size());
+//                for (String link : allLinks) {
+//                    output.append(link + "\n");
+//                }
+//                output.append("\nTotal links: " + allLinks.size());
 
             }
+            reader.close();
+
         }
+
         catch (Exception ex){
             output.setText("Error: " + ex);
         }
