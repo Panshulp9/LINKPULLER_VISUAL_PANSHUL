@@ -18,6 +18,7 @@ public class HtmlRead {
     JTextArea output;
 
     ArrayList<String> allLinks = new ArrayList<String>();
+    ArrayList<String> filteredLinks = new ArrayList<String>();
 
     public static void main(String[] args) {
         HtmlRead html = new HtmlRead();
@@ -121,12 +122,20 @@ public class HtmlRead {
                         break;
                     }
                     String link = line.substring(firstQuote+1, secondQuote);
+                    System.out.println("Found link: " + link);
                     if (!link.isEmpty()) {
                        // URL completeURL = new URL(url, link);
-                      //  allLinks.add(completeURL.toString());
+                        allLinks.add(link.toString());
 
                     }
                     startIndex = line.indexOf("href=", secondQuote + 1);
+
+                }
+                String filterWord = filterInput.getText();
+
+                int countFL = 0;
+                if (chosenLink.contains(filterWord)){
+                    filteredLinks.add(chosenLink.toString());
 
                 }
 
@@ -136,7 +145,12 @@ public class HtmlRead {
             for (String link : allLinks) {
                 output.append(link + "\n");
             }
+            for (String newlink: filteredLinks){
+                output.append(newlink + "/n");
+            }
             output.append("\nTotal links: " + allLinks.size());
+            output.append("\nTotal links: " + filteredLinks.size());
+
 
         }
 
